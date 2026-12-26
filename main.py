@@ -61,6 +61,10 @@ sys.setrecursionlimit(10000)
 # degree -> degree**-0.35, the starting dual weights
 POW035 = [0.0] + [d ** (-0.35) for d in range(1, 65)]
 
+# both input separators (LF and space) become commas, in one
+# translate pass instead of two replace passes over the batch
+_SEPARATORS = bytes.maketrans(b"\n ", b",,")
+
 
 def _parse(data):
     """Whole input file as bytes -> flat list of ints."""
@@ -78,7 +82,7 @@ def _parse(data):
         ctx.parse_constant = float
         ctx.strict = True
         ctx.memo = {}
-        text = data.rstrip().replace(b"\n", b",").replace(b" ", b",")
+        text = data.rstrip().translate(_SEPARATORS)
         return make_scanner(ctx)("[" + text.decode() + "]", 0)[0]
     except Exception:
         return list(map(int, data.split()))
